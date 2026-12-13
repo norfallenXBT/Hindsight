@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Investing Game — Hindsight</title>
+<meta name="description" content="A daily investing puzzle. Invest $10,000 in a hidden year, rebalance twice, and see if you beat the S&P 500.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--felt:#12241a;--felt2:#0c1a12;--paper:#f4ecd7;--paper2:#efe3c6;--ink:#1d2a20;--muted:#5d6a5c;--green:#14532d;--green2:#1b6b3a;--red:#9b2c2c;--gold:#b8860b;--line:#c9bb96;--card:#fbf6e6}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:radial-gradient(1100px 520px at 50% -120px,#1e3d2a 0%,transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 4px),linear-gradient(180deg,var(--felt),var(--felt2));color:var(--ink);font-family:"Source Serif 4",Georgia,serif;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer}
+.topbar{max-width:880px;margin:0 auto;padding:14px 16px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar .group{display:flex;gap:8px;flex-wrap:wrap}
+.pillbtn{min-height:38px;padding:8px 16px;border:1px solid rgba(244,236,215,.45);border-radius:4px;background:transparent;color:#f4ecd7;font-family:Archivo,sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.pillbtn:hover{background:rgba(244,236,215,.12)}
+.pillbtn.solid{background:#f4ecd7;color:var(--felt);border-color:#f4ecd7}
+.tickerwrap{margin:12px 0 18px;transform:rotate(-.6deg);background:var(--paper);border-top:2px dotted #8a7c55;border-bottom:2px dotted #8a7c55;overflow:hidden}
+.ticker{display:flex;white-space:nowrap;width:max-content;animation:tick 38s linear infinite;padding:7px 0}
+.ticker span{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;letter-spacing:.04em;padding:0 18px;color:var(--ink)}
+.ticker .up{color:var(--green2)}.ticker .dn{color:var(--red)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker{animation:none}}
+.paper{max-width:880px;margin:0 auto 26px;background:linear-gradient(180deg,var(--paper),var(--paper2));box-shadow:0 24px 60px rgba(0,0,0,.5);padding:10px}
+.paper-inner{border:2px solid var(--green);outline:1px solid var(--green);outline-offset:4px;padding:22px 26px 26px;position:relative}
+@media(max-width:640px){.paper{margin:0 8px 20px}.paper-inner{padding:18px 14px 20px}}
+.meta-row{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--red);font-weight:600;letter-spacing:.06em}
+.masthead{text-align:center;position:relative}
+.masthead h1{font-family:"Playfair Display",serif;font-weight:900;font-size:clamp(44px,9vw,76px);line-height:1;margin:2px 0 4px;color:var(--green)}
+.masthead .tag{font-style:italic;color:var(--muted);font-size:16px}
+.stamp{position:absolute;right:2px;top:14px;transform:rotate(9deg);border:3px double var(--red);color:var(--red);border-radius:4px;padding:5px 10px 3px;font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.22em;font-size:15px;text-align:center;line-height:1.15;opacity:.85}
+.stamp small{display:block;font-size:8.5px;letter-spacing:.3em;font-weight:700}
+@media(max-width:640px){.stamp{position:static;display:inline-block;margin-top:10px;transform:rotate(-2deg)}}
+.rule{border:0;border-top:3px double var(--green);margin:16px 0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 14px}
+.step{font-family:Archivo,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.35)}
+.step.on{background:var(--green);color:#f4ecd7;border-color:var(--green)}
+.step.done{color:var(--green);border-color:var(--green)}
+.wire{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 2px 12px;margin-bottom:16px}
+.wire-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wire-head .lbl{font-family:Archivo,sans-serif;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.wire-head .yr{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+.headline{font-size:clamp(19px,3.4vw,25px);font-weight:700;line-height:1.22;margin:6px 0 2px}
+.headline-src{font-size:13.5px;color:var(--muted);font-style:italic}
+.wire-more{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+@media(max-width:640px){.wire-more{grid-template-columns:1fr}}
+.wire-more .h2{font-size:16.5px;font-weight:600;line-height:1.3}
+.wire-more .s2{font-size:12.5px;color:var(--muted);font-style:italic}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--green);color:#f4ecd7;padding:12px 16px;border-radius:4px;margin-bottom:14px}
+.pbar .lab{font-family:Archivo,sans-serif;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.pbar .val{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:700;line-height:1.1}
+.pbar .sub{font-size:13.5px;opacity:.9}
+.pbar .right{text-align:right}
+.chips-left{display:flex;gap:5px;justify-content:flex-end;margin-top:5px;flex-wrap:wrap}
+.chipdot{width:15px;height:15px;border-radius:50%;border:2px dashed rgba(244,236,215,.9);background:#c0392b;box-shadow:inset 0 0 0 3px #922b21}
+.chipdot.spent{opacity:.22;background:transparent;box-shadow:none}
+.interim{display:none;border:1.5px solid var(--gold);background:#fdf6dd;padding:14px 16px;margin-bottom:14px;border-radius:4px}
+.interim.show{display:block}
+.interim h3{margin:0 0 6px;font-size:19px;color:var(--green)}
+.interim p{margin:0;font-size:15.5px;line-height:1.45}
+.interim .movers{font-family:"IBM Plex Mono",monospace;font-size:13px;margin-top:8px;line-height:1.7}
+.guess{margin:0 0 14px}
+.guess summary{cursor:pointer;font-family:Archivo,sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);padding:8px 0;min-height:36px}
+.guess-years{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.gyear{min-width:58px;min-height:40px;padding:8px 10px;border:1px solid var(--line);background:var(--card);border-radius:4px;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;color:var(--ink)}
+.gyear.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.assets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:640px){.assets{grid-template-columns:minmax(0,1fr)}.tickerwrap{transform:none}.alloc{gap:7px}.slot{width:26px;height:26px}.slots{gap:5px}.alloc .amt{min-width:0;font-size:14px}.stepbtn{width:40px;height:40px}}
+.asset{border:1.5px dashed #a08c5a;background:var(--card);padding:14px 16px 12px;border-radius:3px}
+.asset.wide{grid-column:1/-1}
+.asset.has{border-style:solid;border-color:var(--green);box-shadow:0 2px 10px rgba(20,83,45,.14)}
+.asset-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.diamond{width:10px;height:10px;transform:rotate(45deg);flex:none;align-self:center}
+.asset h3{margin:0;font-size:21px;font-weight:700}
+.asset .tick{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);font-weight:600}
+.asset .last{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700}
+.last.up{color:var(--green2)}.last.dn{color:var(--red)}.last.flat{color:var(--muted)}
+.asset p{margin:5px 0 12px;font-size:15px;line-height:1.4;color:#37463a;min-height:42px}
+.asset.wide p{min-height:0}
+.alloc{display:flex;align-items:center;gap:10px}
+.stepbtn{width:42px;height:42px;flex:none;border:1.5px solid var(--green);background:transparent;color:var(--green);font-size:22px;font-weight:700;border-radius:3px;line-height:1;display:grid;place-items:center}
+.stepbtn:hover:not(:disabled){background:var(--green);color:#f4ecd7}
+.stepbtn:disabled{opacity:.28;cursor:not-allowed}
+.slots{display:flex;gap:7px;flex:1}
+.slot{width:30px;height:30px;border-radius:50%;border:2px solid #b3a075;flex:none}
+.slot.filled{background:#c0392b;border:2px dashed #f4ecd7;box-shadow:0 0 0 2px #922b21,inset 0 0 0 4px #922b21}
+.alloc .amt{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;min-width:76px;text-align:right}
+.asset .period-result{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;margin-top:9px}
+.lockbar{margin-top:16px;border-top:3px double var(--green);padding-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bigchip{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;background:#14532d;color:#f4ecd7;border:3px dashed #f4ecd7;box-shadow:0 0 0 3px #14532d;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12px;line-height:1.15;padding:4px}
+.bigchip.red{background:#922b21;box-shadow:0 0 0 3px #922b21}
+.lockbar .grow{flex:1;min-width:180px}
+.lockbar .hint{font-size:15px;color:var(--muted);margin:0}
+.helperbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.helper{min-height:38px;padding:8px 14px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:3px;font-family:Archivo,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.helper:hover{background:rgba(20,83,45,.08)}
+.lockbtn{min-height:56px;padding:14px 34px;background:var(--green);color:#f4ecd7;border:0;border-radius:4px;font-family:Archivo,sans-serif;font-weight:800;font-size:17px;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 4px 0 #0b3520}
+.lockbtn:hover:not(:disabled){background:var(--green2)}
+.lockbtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+@media(max-width:640px){.lockbtn{width:100%}}
+#final{display:none}#final.show{display:block}
+.reveal-years{text-align:center;font-family:"Playfair Display",serif;font-weight:900;color:var(--green);font-size:clamp(34px,7vw,56px);line-height:1.05;margin:8px 0 2px}
+.reveal-sub{text-align:center;font-style:italic;color:var(--muted);margin:0 0 16px;font-size:16px}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:640px){.score-grid{grid-template-columns:1fr}}
+.score{border:1.5px solid var(--line);background:var(--card);padding:14px;text-align:center;border-radius:3px}
+.score .lab{font-family:Archivo,sans-serif;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.score .big{font-family:"IBM Plex Mono",monospace;font-size:28px;font-weight:700;margin:5px 0 2px;word-break:break-word}
+.score .note{font-size:13.5px;color:var(--muted)}
+.score.hero{border-color:var(--green);background:#eef3df}
+.grade{display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;border:3px double var(--red);color:var(--red);font-family:"Playfair Display",serif;font-weight:900;font-size:38px;transform:rotate(-7deg);margin:2px auto}
+.chartbox{border:1.5px solid var(--line);background:var(--card);padding:14px 14px 8px;border-radius:3px;margin-bottom:14px}
+.chartbox h3,.backstory h3,.breakdown h3{margin:0 0 8px;font-size:19px;color:var(--green)}
+.legend{font-family:"IBM Plex Mono",monospace;font-size:12.5px;display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:"IBM Plex Mono",monospace}
+th:first-child,td:first-child{text-align:left;font-family:"Source Serif 4",serif;font-weight:600}
+th{font-family:Archivo,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pos{color:var(--green2);font-weight:700}.neg{color:var(--red);font-weight:700}
+.backstory{border-left:4px solid var(--gold);background:#fdf6dd;padding:14px 18px;margin-bottom:16px}
+.backstory p{margin:0;font-size:16px;line-height:1.55}
+.share-row{display:flex;gap:10px;flex-wrap:wrap}
+.share-row .lockbtn{flex:1;min-width:200px}
+.share-row .helper{min-height:56px;padding:14px 20px;font-size:14px}
+.copied{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--green2);font-weight:700;align-self:center}
+.overlay{position:fixed;inset:0;background:rgba(8,20,13,.72);display:none;place-items:center;padding:16px;z-index:50}
+.overlay.show{display:grid}
+.modal{background:var(--paper);max-width:560px;width:100%;max-height:88vh;overflow:auto;border:2px solid var(--green);outline:1px solid var(--green);outline-offset:4px;padding:26px 28px;position:relative}
+.modal h2{margin:0 0 14px;font-size:30px;color:var(--green);font-family:"Playfair Display",serif}
+.modal ol{margin:0;padding-left:22px;font-size:16.5px;line-height:1.55}
+.modal li{margin-bottom:10px}
+.modal li::marker{color:var(--green);font-weight:800}
+.modal .x{position:absolute;top:10px;right:10px;width:42px;height:42px;border:1px solid var(--line);background:transparent;font-size:20px;color:var(--ink)}
+.modal .lockbtn{width:100%;margin-top:8px}
+.foot{max-width:880px;margin:0 auto;padding:0 18px 34px;text-align:center;color:rgba(244,236,215,.72);font-size:14px;line-height:1.55}
+.foot b{color:#f4ecd7}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="group">
+    <button class="pillbtn" id="btnHow" type="button">☰ How to play</button>
+    <button class="pillbtn" id="btnPractice" type="button">↻ Practice round</button>
+  </div>
+  <div class="group"><button class="pillbtn solid" id="btnDaily" type="button">Today's puzzle</button></div>
+</div>
+<div class="tickerwrap" aria-hidden="true"><div class="ticker" id="ticker"></div></div>
+
+<main class="paper"><div class="paper-inner">
+  <div class="meta-row"><span id="puzzleNo">No. 000001</span><span id="puzzleKind">DAILY</span></div>
+  <div class="masthead">
+    <h1>Hindsight</h1>
+    <div class="tag">The daily investing puzzle — invest in a year you can't see.</div>
+    <div class="stamp" id="stamp">SEALED<small>YEAR 20??</small></div>
+  </div>
+  <hr class="rule">
+  <div class="steps" id="steps">
+    <span class="step on">1 · Allocate</span><span class="step">2 · Year 2 check-in</span>
+    <span class="step">3 · Year 4 check-in</span><span class="step">4 · The reveal</span>
+  </div>
+
+  <div id="gameView">
+    <section class="wire" aria-label="Headlines">
+      <div class="wire-head"><span class="lbl">The wire</span><span class="yr" id="wireYear">Year: 20?? · December</span></div>
+      <div class="headline" id="hlMain"></div>
+      <div class="headline-src" id="hlMainSrc"></div>
+      <div class="wire-more" id="hlMore"></div>
+    </section>
+    <div class="interim" id="interim" role="status"></div>
+    <div class="pbar">
+      <div>
+        <div class="lab" id="pbarLab">Your portfolio</div>
+        <div class="val" id="pbarVal">$10,000</div>
+        <div class="sub" id="pbarSub">Ten chips of $1,000. Max four on any one asset.</div>
+      </div>
+      <div class="right">
+        <div class="lab">Chips left</div>
+        <div class="val" id="chipsLeft">10</div>
+        <div class="chips-left" id="chipDots"></div>
+      </div>
+    </div>
+    <details class="guess" id="guessBox">
+      <summary>🎯 Bonus: guess the sealed year</summary>
+      <p style="margin:2px 0 8px;font-size:14.5px;color:var(--muted)">Optional. Nail it for bragging rights in your share post.</p>
+      <div class="guess-years" id="guessYears"></div>
+    </details>
+    <div class="assets" id="assets"></div>
+    <div class="lockbar">
+      <div class="bigchip" id="bigChip">$1,000<br>CHIP</div>
+      <div class="grow">
+        <p class="hint" id="lockHint">Place all ten chips, then lock in.</p>
+        <div class="helperbtns">
+          <button class="helper" id="btnEven" type="button">Even split</button>
+          <button class="helper" id="btnClear" type="button">Clear chips</button>
+        </div>
+      </div>
+      <button class="lockbtn" id="btnLock" type="button" disabled>Lock in →</button>
+    </div>
+  </div>
+
+  <div id="final">
+    <div class="reveal-years" id="revealYears"></div>
+    <p class="reveal-sub" id="revealSub"></p>
+    <div class="score-grid">
+      <div class="score hero"><div class="lab">You finished with</div><div class="big" id="finalVal"></div><div class="note" id="finalRet"></div></div>
+      <div class="score"><div class="lab">S&amp;P 500, same years</div><div class="big" id="spxVal"></div><div class="note" id="spxRet"></div></div>
+      <div class="score"><div class="lab">Your grade</div><div class="grade" id="grade">B</div><div class="note" id="gradeNote"></div></div>
+    </div>
+    <div class="chartbox">
+      <h3>Your money vs. the market</h3>
+      <div class="legend"><span><i style="background:#14532d"></i>You</span><span><i style="background:#9b2c2c"></i>S&amp;P 500</span></div>
+      <div id="chart"></div>
+    </div>
+    <div class="breakdown" style="margin-bottom:14px">
+      <h3>What each asset did over the five years</h3>
+      <div id="breakTable"></div>
+    </div>
+    <div class="backstory"><h3>The backstory</h3><p id="backstory"></p></div>
+    <div class="share-row">
+      <button class="lockbtn" id="btnShareX" type="button">Post result to X</button>
+      <button class="helper" id="btnCopy" type="button">Copy result</button>
+      <button class="helper" id="btnAgain" type="button">↻ Practice round</button>
+      <span class="copied" id="copiedMsg"></span>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-style:italic;margin:16px 0 0">A new daily puzzle arrives at midnight, your time.</p>
+  </div>
+</div></main>
+
+<p class="foot"><b>How the numbers work:</b> each puzzle seals a real five-year window from market history. Returns are simplified annual figures based on real year-end prices, so treat them as the game's scoreboard, not a brokerage statement. Cash earns nothing. This is a game, not financial advice.</p>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="modal">
+    <button class="x" id="btnCloseHow" type="button" aria-label="Close">✕</button>
+    <h2 id="howTitle">How to play</h2>
+    <ol>
+      <li>It's the end of a year somewhere between <b>2005 and 2019</b>, but you're not told which. You have <b>$10,000</b>.</li>
+      <li>Spread it as <b>ten $1,000 chips</b> across four stocks, two other assets and cash. No more than <b>four chips</b> on any one.</li>
+      <li>Prices are based on real history, and so are the headlines on the wire. They can hint at when you are.</li>
+      <li>At <b>year 2</b> and again at <b>year 4</b> you see how it's going. Hold, or move your chips.</li>
+      <li>After <b>year 5</b> the years are revealed. You see your result, the S&amp;P 500 over the same years, and the backstory of what drove the market.</li>
+      <li>A new puzzle comes out at <b>midnight, your time</b>. Everyone gets the same one.</li>
+    </ol>
+    <button class="lockbtn" id="btnPlay" type="button">Let's play</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+function A(name,tick,desc,last,rets,color){return{name:name,tick:tick,desc:desc,last:last,rets:rets,color:color};}
+var CASH=A("Cash","—","Earns nothing. Loses nothing. Sometimes that's the whole strategy.",0,[0,0,0,0,0],"#5d6a5c");
+var PUZZLES=[
+{start:2007,spx:[-37,26.5,15.1,2.1,16],
+ wire:[[["Subprime losses spread as housing prices fall for first time in decades","The Ledger"],["Apple's iPhone goes on sale to long lines","Tech Wire"],["Oil closes in on $100 a barrel","Energy Desk"]],
+ [["Unemployment hits 10% as stimulus checks roll out","The Ledger"],["A new president takes office promising change","Capitol Report"],["Stocks rebound sharply from March lows","Market Wire"]],
+ [["S&P downgrades US debt; Europe's debt crisis deepens","The Ledger"],["Protesters occupy Wall Street","City Desk"],["Japan earthquake and tsunami rattle supply chains","World Wire"]]],
+ assets:[A("Apple","AAPL","The iPhone just launched. Skeptics call it a toy; fans queue overnight.",133,[-57,147,53,25,31],"#333"),
+ A("Bank of America","BAC","America's biggest bank, stuffed with mortgage exposure.",-21,[-65,6,-11,-58,54],"#9b2c2c"),
+ A("Exxon Mobil","XOM","The world's largest oil company at near-record crude prices.",22,[-15,4,13,16,9],"#b8860b"),
+ A("Walmart","WMT","The discount giant. Shoppers trade down when times get hard.",-2,[18,-3,6,11,18],"#1d4ed8"),
+ A("Gold","GLD","The classic panic asset, already at record highs.",31,[6,24,30,10,7],"#b8860b"),
+ A("Long-term Treasuries","TLT","US government bonds maturing in 20+ years. Boring — until it isn't.",9,[34,-12,16,33,-1],"#14532d")],
+ story:"You were sealed at the end of 2007, weeks before the financial crisis detonated. Banks were eviscerated, then rescued; the iPhone quietly became the most profitable product in history; and gold and Treasuries — the boring seats — were where the money hid while the house burned down."},
+{start:2009,spx:[15.1,2.1,16,32.4,13.7],
+ wire:[[["Avatar breaks box-office records; 3D is the future","Culture Desk"],["Greece admits its deficit is far worse than reported","World Wire"],["The iPad is unveiled to mixed reviews","Tech Wire"]],
+ [["Steve Jobs resigns as Apple CEO","Tech Wire"],["Eurozone leaders haggle over a second Greek bailout","World Wire"],["Occupy protests spread to cities worldwide","City Desk"]],
+ [["Fed hints at tapering; markets throw a 'taper tantrum'","Market Wire"],["Russia annexes Crimea","World Wire"],["Oil prices collapse as shale output surges","Energy Desk"]]],
+ assets:[A("Netflix","NFLX","DVDs by mail, plus a scrappy new streaming service nobody takes seriously.",98,[219,-61,34,298,-7],"#9b2c2c"),
+ A("Apple","AAPL","iPhone and iPad momentum, but the founder's health is a question mark.",147,[53,25,31,-7,41],"#333"),
+ A("General Electric","GE","The industrial conglomerate that also ran a giant, wounded bank.",-4,[21,-6,17,33,-10],"#1d4ed8"),
+ A("Coca-Cola","KO","Soda, Sprite and Fanta in every country on Earth. Steady as she goes.",29,[3,7,5,17,5],"#9b2c2c"),
+ A("Gold","GLD","Fresh off a crisis-era run to record highs.",24,[30,10,7,-28,-2],"#b8860b"),
+ A("Oil","WTI","Crude, recovering from its crash lows as demand returns.",78,[15,8,-7,7,-46],"#5d3a1a")],
+ story:"End of 2009: the crisis was over but nobody believed it. The next five years rewarded the streamers and the phone-makers — Netflix multiplied, then crashed on a pricing blunder, then multiplied again — while gold's panic premium slowly leaked away and oil's shale revolution ended with a price collapse."},
+{start:2012,spx:[32.4,13.7,1.4,12,21.8],
+ wire:[[["Obama wins re-election; 'fiscal cliff' looms","Capitol Report"],["Facebook's IPO flops out of the gate","Tech Wire"],["A skydiver jumps from the edge of space","World Wire"]],
+ [["Snowden leaks expose mass surveillance","World Wire"],["Bitcoin passes $1,000 for the first time","Tech Wire"],["Detroit files for bankruptcy","City Desk"]],
+ [["Brexit shock: Britain votes to leave the EU","World Wire"],["Trump wins the US presidency","Capitol Report"],["Cubs win the World Series after 108 years","Sports Desk"]]],
+ assets:[A("Bitcoin","BTC","A niche internet currency. Most people still think it's a joke — or a scam.",186,[5428,-58,35,125,1331],"#e08a00"),
+ A("Amazon","AMZN","The everything store, quietly building a cloud empire called AWS.",45,[59,-22,118,11,56],"#b8860b"),
+ A("Tesla","TSLA","A luxury electric car maker that nearly died twice already.",19,[344,48,-2,-11,46],"#9b2c2c"),
+ A("JPMorgan Chase","JPM","The biggest US bank, post-crisis and printing steady profits.",36,[33,7,6,31,23],"#1d4ed8"),
+ A("Gold","GLD","The crisis trade, getting crowded after a decade-long run.",7,[-28,-2,-10,8,13],"#b8860b"),
+ A("Long-term Treasuries","TLT","Yields near record lows after years of quantitative easing.",-1,[-13,27,-1,1,9],"#14532d")],
+ story:"End of 2012, the start of the great bull market. Anyone who put chips on the 'joke' internet currency got a life-changing score — Bitcoin rose thousands of percent, crashed, and did it again into the 2017 mania. Amazon, Tesla and the banks compounded; gold, the previous decade's hero, went nowhere."},
+{start:2015,spx:[12,21.8,-4.4,31.5,18.4],
+ wire:[[["Paris climate deal signed; oil crashes below $40","World Wire"],["Star Wars returns and breaks every record","Culture Desk"],["China's stock market rout rattles the world","Market Wire"]],
+ [["Bitcoin mania: the coin nears $20,000","Tech Wire"],["US tax cuts pass; markets cheer","Capitol Report"],["Fidget spinners are, briefly, an economy","Culture Desk"]],
+ [["A pandemic shuts down the world; stocks crash, then soar","The Ledger"],["Vaccines arrive in record time","Science Desk"],["GameStop mania is just around the corner","Market Wire"]]],
+ assets:[A("Nvidia","NVDA","Graphics cards for gamers — and, increasingly, for AI researchers.",64,[224,81,-31,76,122],"#1b6b3a"),
+ A("Apple","AAPL","iPhone sales just had their first-ever decline. Peak Apple?",-3,[10,48,-7,86,82],"#333"),
+ A("Boeing","BA","The dominant planemaker, order book stuffed for a decade.",15,[8,89,-6,1,-34],"#1d4ed8"),
+ A("Exxon Mobil","XOM","Oil major in a world suddenly drowning in cheap shale crude.",-12,[16,-7,-18,-9,-41],"#b8860b"),
+ A("Bitcoin","BTC","Back from the dead after the Mt. Gox collapse.",35,[125,1331,-73,87,303],"#e08a00"),
+ A("Gold","GLD","Quietly basing after a four-year bear market.",-10,[8,13,-2,18,25],"#b8860b")],
+ story:"End of 2015. The next five years contained a crypto mania and crash, a trade war, and a pandemic — yet the winning move was owning the chipmaker and the phone-maker. Boeing's 737 MAX crisis and Exxon's long slide punished the old-economy seats, while Bitcoin did its usual round trip to the moon."},
+{start:2017,spx:[-4.4,31.5,18.4,28.7,-18.1],
+ wire:[[["Bitcoin mania peaks near $20,000","Tech Wire"],["Tax cuts signed; stocks at record highs","Capitol Report"],["#MeToo movement sweeps Hollywood and beyond","Culture Desk"]],
+ [["A pandemic empties offices worldwide","The Ledger"],["Tesla stock goes vertical; stock split announced","Market Wire"],["Streaming wars: everyone launches a service","Culture Desk"]],
+ [["Inflation hits 40-year highs; Fed hikes aggressively","The Ledger"],["Crypto exchange FTX collapses in days","Tech Wire"],["ChatGPT launches and stuns the internet","Tech Wire"]]],
+ assets:[A("Tesla","TSLA","Electric cars, a flamethrower side-business, and a very loud CEO.",46,[7,26,743,50,-65],"#9b2c2c"),
+ A("Meta (Facebook)","META","Two billion users and an advertising money printer.",53,[-26,57,33,23,-64],"#1d4ed8"),
+ A("Netflix","NFLX","The streaming king, spending billions on original shows.",55,[39,21,67,11,-51],"#9b2c2c"),
+ A("Walmart","WMT","Fighting Amazon with groceries, pickup and sheer scale.",43,[-5,28,22,21,0],"#1d4ed8"),
+ A("Bitcoin","BTC","Just printed an all-time high. Everyone's uncle is asking about it.",1331,[-73,87,303,60,-64],"#e08a00"),
+ A("Gold","GLD","The anti-mania asset, unloved at the peak of the party.",13,[-2,18,25,-4,-1],"#b8860b")],
+ story:"End of 2017, peak mania. Everything you owned first crashed, then mooned in the pandemic, then crashed again when inflation arrived. Tesla's 2020 vertical run was the score of the window; the steady grocer quietly beat the glamorous streamers and social networks once the bill came due in 2022."},
+{start:2019,spx:[18.4,28.7,-18.1,26.3,25],
+ wire:[[["Trade war truce; stocks at record highs","Market Wire"],["A new virus is reported in Wuhan, China","World Wire"],["Disney+ launches to huge demand","Culture Desk"]],
+ [["Vaccines roll out; reopening trade ignites","The Ledger"],["Meme stocks and NFTs go mainstream","Market Wire"],["Inflation returns for the first time in decades","The Ledger"]],
+ [["AI boom: Nvidia becomes one of the world's biggest companies","Tech Wire"],["Bitcoin ETFs approved; coin hits record highs","Market Wire"],["Central banks cut rates as inflation cools","The Ledger"]]],
+ assets:[A("Nvidia","NVDA","The AI chip leader. Data centers are its fastest-growing business.",76,[122,125,-50,239,171],"#1b6b3a"),
+ A("Zoom","ZM","Video meetings for businesses. A pandemic would be… something.",18,[396,-45,-63,8,-1],"#1d4ed8"),
+ A("Exxon Mobil","XOM","Oil major written off as a dinosaur by ESG investors.",-9,[-41,57,87,1,7],"#b8860b"),
+ A("Disney","DIS","Parks, movies, Marvel, Star Wars — and a brand-new streaming service.",-3,[25,-15,-44,4,23],"#5b3a8c"),
+ A("Bitcoin","BTC","Recovering from its 2018 crash; institutions are circling.",87,[303,60,-64,156,121],"#e08a00"),
+ A("Gold","GLD","Central banks are quietly buying record amounts.",18,[25,-4,-1,13,27],"#b8860b")],
+ story:"End of 2019 — the calmest possible moment before a pandemic, an inflation shock and an AI boom. Zoom was the trade of 2020 and a trap thereafter; Exxon went from dinosaur to darling when energy prices spiked; and Nvidia rode the AI wave to one of the greatest five-year runs in market history."},
+{start:2005,spx:[15.8,5.5,-37,26.5,15.1],
+ wire:[[["Hurricane Katrina devastates New Orleans","World Wire"],["Housing prices hit another record; 'flipping' is a TV genre","City Desk"],["Google stock passes $400","Tech Wire"]],
+ [["iPhone announced: 'an iPod, a phone, an internet communicator'","Tech Wire"],["Subprime lenders start going bankrupt","The Ledger"],["Oil approaches $100","Energy Desk"]],
+ [["Banks rescued, auto giants bailed out","The Ledger"],["Bitcoin: a whitepaper by 'Satoshi Nakamoto' circulates","Tech Wire"],["Avatar and the 3D boom","Culture Desk"]]],
+ assets:[A("Google","GOOG","The search monopoly, a year after its IPO. Expensive, say the bears.",115,[11,50,-55,102,5],"#1b6b3a"),
+ A("Lennar (homebuilder)","LEN","Builds houses in the hottest housing market in American history.",14,[-40,-65,-10,80,35],"#9b2c2c"),
+ A("Exxon Mobil","XOM","Oil major riding crude's march toward triple digits.",-6,[36,22,-15,4,13],"#b8860b"),
+ A("McDonald's","MCD","Burgers everywhere. The dollar menu is a recession weapon.",-2,[30,34,6,-6,23],"#b8860b"),
+ A("Gold","GLD","A new gold ETF just made bullion easy to buy.",18,[23,31,6,24,30],"#b8860b"),
+ A("Oil","WTI","Crude, with China demand booming and supply tight.",40,[0,57,-54,78,15],"#5d3a1a")],
+ story:"End of 2005, the top of the housing bubble. Homebuilders were annihilated, oil spiked then crashed, and the safest seats were burgers and bullion. Google halved in the crisis, then doubled — a reminder that even the winners made you sweat for it."},
+{start:2010,spx:[2.1,16,32.4,13.7,1.4],
+ wire:[[["iPad launches; tablets are the future","Tech Wire"],["Eurozone debt crisis: Greece gets a bailout","World Wire"],["The 'flash crash' wipes a trillion in minutes","Market Wire"]],
+ [["Arab Spring topples governments","World Wire"],["US credit rating downgraded for first time","The Ledger"],["Netflix splits its DVD and streaming plans; customers revolt","Tech Wire"]],
+ [["Oil crashes from $100 to $40","Energy Desk"],["China devalues its currency; markets swoon","Market Wire"],["Star Wars: The Force Awakens breaks records","Culture Desk"]]],
+ assets:[A("Netflix","NFLX","Streaming upstart about to make a very unpopular pricing decision.",219,[-61,34,298,-7,134],"#9b2c2c"),
+ A("Apple","AAPL","The most valuable company on Earth, still growing like a startup.",53,[25,31,-7,41,-3],"#333"),
+ A("Bank of America","BAC","Still digging out of the mortgage crisis, lawsuits piling up.",-11,[-58,54,34,15,-6],"#9b2c2c"),
+ A("Procter & Gamble","PG","Tide, Pampers, Gillette. The definition of a defensive stock.",3,[4,3,18,12,-12],"#1d4ed8"),
+ A("Gold","GLD","At record highs above $1,400, with central banks printing money.",30,[10,7,-28,-2,-10],"#b8860b"),
+ A("Long-term Treasuries","TLT","Yields falling for three decades. How much lower can they go?",16,[33,-1,-13,27,-1],"#14532d")],
+ story:"End of 2010. Netflix lost 60% in a year on the 'Qwikster' blunder, then rose 300% as House of Cards proved streaming originals worked. Gold's crisis run finally broke in 2013, banks stayed cheap and hated, and boring bonds kept quietly winning."},
+{start:2014,spx:[1.4,12,21.8,-4.4,31.5],
+ wire:[[["Oil collapses from $107 to $53 in six months","Energy Desk"],["Ebola outbreak grips West Africa","World Wire"],["Alibaba's IPO is the largest ever","Market Wire"]],
+ [["Bitcoin passes $1,000 again; crypto mania builds","Tech Wire"],["Trump takes office; deregulation rally","Capitol Report"],["Amazon buys Whole Foods","Market Wire"]],
+ [["Trade war escalates; yield curve inverts","The Ledger"],["WeWork's IPO implodes spectacularly","Tech Wire"],["A new virus emerges in China in December","World Wire"]]],
+ assets:[A("Amazon","AMZN","E-commerce giant whose cloud division, AWS, is a goldmine.",-22,[118,11,56,28,23],"#b8860b"),
+ A("Microsoft","MSFT","The 'boring' Windows company, reinventing itself in the cloud.",27,[19,15,40,19,58],"#1d4ed8"),
+ A("General Electric","GE","America's industrial icon, unwinding its giant finance arm.",-10,[23,-2,-43,-57,53],"#1d4ed8"),
+ A("Chevron","CVX","Oil major after crude's collapse. Dividend yield near 5%.",-7,[-18,30,6,-12,12],"#5d3a1a"),
+ A("Bitcoin","BTC","Left for dead after Mt. Gox; trading around $300.",-58,[35,125,1331,-73,87],"#e08a00"),
+ A("Gold","GLD","Four years into a bear market; nobody wants it.",-2,[-10,8,13,-2,18],"#b8860b")],
+ story:"End of 2014. The cloud giants compounded relentlessly, GE — once America's most admired company — nearly died, and Bitcoin staged the most violent round trip in the game's history: up thirteen-fold in 2017, down three-quarters in 2018, and still the window's biggest winner."},
+{start:2006,spx:[5.5,-37,26.5,15.1,2.1],
+ wire:[[["Housing starts to cool; 'soft landing' predicted","The Ledger"],["Google buys YouTube for $1.65 billion","Tech Wire"],["Time's Person of the Year: 'You'","Culture Desk"]],
+ [["Bear Stearns rescued in a fire sale","The Ledger"],["Oil spikes to $147, then collapses","Energy Desk"],["Lehman Brothers files for bankruptcy","The Ledger"]],
+ [["European debt crisis spreads from Greece","World Wire"],["iPad launches; Apple passes Microsoft in value","Tech Wire"],["Flash crash rattles Wall Street","Market Wire"]]],
+ assets:[A("Apple","AAPL","Just announced the iPhone. The stock is already up a lot.",18,[133,-57,147,53,25],"#333"),
+ A("Citigroup","C","The world's biggest bank, a 'financial supermarket'.",15,[-47,-77,42,-4,-44],"#9b2c2c"),
+ A("Amazon","AMZN","Online retailer with razor-thin margins and big ambitions.",-16,[135,-45,162,34,-8],"#b8860b"),
+ A("Walmart","WMT","The world's largest retailer, growing at a crawl.",-2,[-2,18,-3,6,11],"#1d4ed8"),
+ A("Gold","GLD","Bullion's bull market is five years old and accelerating.",23,[31,6,24,30,10],"#b8860b"),
+ A("Long-term Treasuries","TLT","The dullest asset on the board. For now.",-1,[9,34,-12,16,33],"#14532d")],
+ story:"End of 2006 — one year of party, then the worst crisis since the 1930s. Citigroup lost over 90% peak to trough and never really recovered; Apple and Amazon crashed by half, then multiplied. Gold and Treasuries, the two 'boring' seats, never had a down year."}
+];
+
+var $=function(id){return document.getElementById(id);};
+var state=null;
+function dailyIndex(){var now=new Date();var day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);return{idx:((day%PUZZLES.length)+PUZZLES.length)%PUZZLES.length,num:day-20000};}
+function fmt(n){return "$"+Math.round(n).toLocaleString("en-US");}
+function pct(n,dec){return (n>=0?"+":"")+n.toFixed(dec==null?1:dec)+"%";}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function assets(){return state.puzzle.assets.concat([CASH]);}
+function chipsUsed(){return state.alloc.reduce(function(a,b){return a+b;},0);}
+function chipValue(){return state.capital/10;}
+
+function newGame(puzzleIdx,kind,num){
+  state={puzzle:PUZZLES[puzzleIdx],idx:puzzleIdx,kind:kind,num:num,phase:0,capital:10000,spxCapital:10000,
+    alloc:[0,0,0,0,0,0,0],guess:null,yearly:[10000],spxYearly:[10000],
+    contrib:[0,0,0,0,0,0,0],allocated:[0,0,0,0,0,0,0],lastPeriod:null,finished:false};
+  $("puzzleNo").textContent="No. "+String(Math.max(1,num)).padStart(6,"0");
+  $("puzzleKind").textContent=kind==="daily"?"DAILY":"PRACTICE";
+  $("stamp").innerHTML="SEALED<small>YEAR 20??</small>";
+  $("gameView").style.display="block";
+  $("final").className="";
+  $("interim").className="interim";
+  $("guessBox").open=false;
+  buildGuess();buildTicker();render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function buildTicker(){
+  var items=assets().map(function(a){
+    var cls=a.last>0?"up":(a.last<0?"dn":"");
+    var arrow=a.last>0?"▲":(a.last<0?"▼":"—");
+    return "<span>"+esc(a.name.toUpperCase())+" <span class='"+cls+"'>"+arrow+" "+Math.abs(a.last)+"%</span></span>";
+  }).join("<span>·</span>");
+  $("ticker").innerHTML=items+"<span>·</span>"+items+"<span>·</span>";
+}
+function buildGuess(){
+  var html="";
+  for(var y=2005;y<=2019;y++)html+="<button type='button' class='gyear' data-year='"+y+"'>"+y+"</button>";
+  $("guessYears").innerHTML=html;
+  Array.prototype.forEach.call($("guessYears").children,function(btn){
+    btn.addEventListener("click",function(){
+      var y=parseInt(btn.getAttribute("data-year"),10);
+      state.guess=(state.guess===y?null:y);
+      Array.prototype.forEach.call($("guessYears").children,function(b){
+        b.classList.toggle("sel",parseInt(b.getAttribute("data-year"),10)===state.guess);
+      });
+    });
+  });
+}
+function renderWire(){
+  var wire=state.puzzle.wire[state.phase];
+  $("hlMain").textContent="\u201C"+wire[0][0]+"\u201D";
+  $("hlMainSrc").textContent="— "+wire[0][1];
+  $("hlMore").innerHTML=wire.slice(1).map(function(h){
+    return "<div><div class='h2'>\u201C"+esc(h[0])+"\u201D</div><div class='s2'>— "+esc(h[1])+"</div></div>";
+  }).join("");
+  $("wireYear").textContent=["December · Year 20??","Two years on · Year 20??","Four years on · Year 20??"][state.phase];
+}
+function render(){
+  renderWire();
+  Array.prototype.forEach.call($("steps").children,function(el,i){
+    el.className="step"+(i===state.phase?" on":(i<state.phase?" done":""));
+  });
+  var gain=(state.capital/10000-1)*100;
+  $("pbarVal").textContent=fmt(state.capital);
+  if(state.phase===0){
+    $("pbarLab").textContent="Your portfolio";
+    $("pbarSub").textContent="Ten chips of $1,000. Max four on any one asset.";
+  }else{
+    $("pbarLab").textContent="Your portfolio · "+(state.phase===1?"after year 2":"after year 4");
+    $("pbarSub").textContent=pct(gain)+" since you started · each chip is now worth "+fmt(chipValue())+". Hold or move them.";
+  }
+  var left=10-chipsUsed();
+  $("chipsLeft").textContent=left;
+  var dots="";
+  for(var i=0;i<10;i++)dots+="<span class='chipdot"+(i<left?"":" spent")+"'></span>";
+  $("chipDots").innerHTML=dots;
+  $("bigChip").innerHTML=fmt(chipValue())+"<br>CHIP";
+  $("bigChip").className="bigchip"+(left===0?" red":"");
+  var list=assets();
+  $("assets").innerHTML=list.map(function(a,i){
+    var n=state.alloc[i],slots="";
+    for(var s=0;s<4;s++)slots+="<span class='slot"+(s<n?" filled":"")+"'></span>";
+    var lastCls=a.last>0?"up":(a.last<0?"dn":"flat");
+    var lastTxt=state.phase===0?"<span class='last "+lastCls+"'>"+pct(a.last,0)+" last year</span>":"";
+    var period="";
+    if(state.lastPeriod&&state.phase>0){
+      var r=state.lastPeriod[i];
+      period="<div class='period-result "+(r>=0?"pos":"neg")+"'>Last 2 years: "+pct(r)+"</div>";
+    }
+    return "<div class='asset"+(i===6?" wide":"")+(n>0?" has":"")+"'>"
+      +"<div class='asset-top'><span class='diamond' style='background:"+a.color+"'></span>"
+      +"<h3>"+esc(a.name)+"</h3><span class='tick'>"+esc(a.tick)+"</span>"+lastTxt+"</div>"
+      +"<p>"+esc(a.desc)+"</p>"
+      +"<div class='alloc'>"
+      +"<button type='button' class='stepbtn' data-act='minus' data-i='"+i+"' "+(n===0?"disabled":"")+" aria-label='Remove chip from "+esc(a.name)+"'>−</button>"
+      +"<div class='slots'>"+slots+"</div>"
+      +"<button type='button' class='stepbtn' data-act='plus' data-i='"+i+"' "+((n>=4||left===0)?"disabled":"")+" aria-label='Add chip to "+esc(a.name)+"'>+</button>"
+      +"<div class='amt'>"+(n>0?fmt(n*chipValue()):"—")+"</div>"
+      +"</div>"+period+"</div>";
+  }).join("");
+  Array.prototype.forEach.call($("assets").querySelectorAll(".stepbtn"),function(btn){
+    btn.addEventListener("click",function(){
+      var i=parseInt(btn.getAttribute("data-i"),10);
+      if(btn.getAttribute("data-act")==="plus"){if(state.alloc[i]<4&&chipsUsed()<10)state.alloc[i]++;}
+      else{if(state.alloc[i]>0)state.alloc[i]--;}
+      render();
+    });
+  });
+  var lock=$("btnLock");
+  lock.disabled=left!==0;
+  lock.textContent=state.phase===2?"Lock in · final year →":"Lock in →";
+  $("lockHint").textContent=left>0?"Place "+left+" more chip"+(left===1?"":"s")+", then lock in."
+    :state.phase===0?"All ten placed. The next two years will happen whether you're ready or not."
+    :state.phase===1?"Happy with this for years 3–4? Lock it in."
+    :"One year left. This is your final allocation.";
+  $("guessBox").style.display=state.phase===0?"block":"none";
+}
+function lockIn(){
+  var p=state.puzzle;
+  var years=state.phase===0?[0,1]:state.phase===1?[2,3]:[4];
+  var list=assets();
+  var startCapital=state.capital;
+  var periodRets=[];
+  var yearlyVals=years.map(function(){return 0;});
+  list.forEach(function(a,i){
+    var stake=state.alloc[i]*chipValue();
+    state.allocated[i]+=stake;
+    var factor=1;
+    years.forEach(function(yi,k){
+      factor*=(1+a.rets[yi]/100);
+      var run=stake;
+      for(var j=0;j<=k;j++)run*=(1+a.rets[years[j]]/100);
+      yearlyVals[k]+=run;
+    });
+    periodRets[i]=(factor-1)*100;
+    state.contrib[i]+=stake*factor-stake;
+  });
+  years.forEach(function(yi,k){
+    state.yearly.push(yearlyVals[k]);
+    state.spxCapital*=(1+p.spx[yi]/100);
+    state.spxYearly.push(state.spxCapital);
+  });
+  state.capital=yearlyVals[yearlyVals.length-1];
+  state.lastPeriod=periodRets;
+  if(state.phase<2){
+    var doneYears=state.phase===0?2:4;
+    var periodGain=(state.capital/startCapital-1)*100;
+    var heldAlloc=state.alloc.slice();
+    var movers=list.map(function(a,i){return{name:a.name,r:periodRets[i],held:heldAlloc[i]>0};})
+      .filter(function(m){return m.held;}).sort(function(a,b){return b.r-a.r;});
+    var box=$("interim");
+    box.innerHTML="<h3>"+doneYears+" years later… you're at "+fmt(state.capital)+" ("+pct(periodGain)+" this period)</h3>"
+      +"<p>New headlines are on the wire below. Your chips stay where they are unless you move them — each chip is now worth "+fmt(chipValue())+".</p>"
+      +(movers.length?"<div class='movers'>"+movers.map(function(m){
+          return esc(m.name)+" <span class='"+(m.r>=0?"pos":"neg")+"'>"+pct(m.r)+"</span>";
+        }).join(" &nbsp;·&nbsp; ")+"</div>":"");
+    box.className="interim show";
+    state.phase++;
+    render();
+    box.scrollIntoView({behavior:"smooth",block:"center"});
+  }else{
+    state.phase=3;state.finished=true;
+    showFinal();
+  }
+}
+function showFinal(){
+  var p=state.puzzle;
+  $("gameView").style.display="none";
+  $("final").className="show";
+  Array.prototype.forEach.call($("steps").children,function(el,i){el.className="step"+(i===3?" on":" done");});
+  $("stamp").innerHTML="REVEALED<small>"+p.start+" → "+(p.start+5)+"</small>";
+  $("revealYears").textContent="It was "+p.start+" → "+(p.start+5);
+  var guessTxt="";
+  if(state.guess!==null){
+    guessTxt=state.guess===p.start?" 🎯 And you guessed the sealed year exactly."
+      :" You guessed "+state.guess+" — off by "+Math.abs(state.guess-p.start)+" year"+(Math.abs(state.guess-p.start)===1?"":"s")+".";
+  }
+  $("revealSub").textContent="Five years, two rebalances, one sealed envelope."+guessTxt;
+  var finalRet=(state.capital/10000-1)*100;
+  var spxRet=(state.spxCapital/10000-1)*100;
+  var diff=finalRet-spxRet;
+  $("finalVal").textContent=fmt(state.capital);
+  $("finalRet").innerHTML="<span class='"+(finalRet>=0?"pos":"neg")+"'>"+pct(finalRet)+"</span> on your $10,000";
+  $("spxVal").textContent=fmt(state.spxCapital);
+  $("spxRet").innerHTML="<span class='"+(spxRet>=0?"pos":"neg")+"'>"+pct(spxRet)+"</span> buy-and-hold";
+  var grade,note;
+  if(diff>=60){grade="S";note="You didn't just beat the market, you lapped it.";}
+  else if(diff>=20){grade="A";note="Comfortably ahead of the index. Brag away.";}
+  else if(diff>=0){grade="B";note="You beat the S&P 500. Most pros can't say that.";}
+  else if(diff>=-20){grade="C";note="Close, but the index fund wins this round.";}
+  else{grade="D";note="The market humbles everyone. Tomorrow's another envelope.";}
+  var percentile=Math.max(3,Math.min(99,Math.round(50+diff*0.9)));
+  $("grade").textContent=grade;
+  $("gradeNote").textContent=note+" Roughly top "+(100-percentile+1)+"% of players today.";
+  var W=760,H=260,padL=64,padR=16,padT=16,padB=34;
+  var all=state.yearly.concat(state.spxYearly);
+  var min=Math.min.apply(null,all)*0.92,max=Math.max.apply(null,all)*1.06;
+  function X(i){return padL+(W-padL-padR)*i/5;}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-min)/(max-min));}
+  function line(vals,color){
+    var pts=vals.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ");
+    var dots=vals.map(function(v,i){return "<circle cx='"+X(i)+"' cy='"+Y(v)+"' r='4' fill='"+color+"'/>";}).join("");
+    return "<polyline points='"+pts+"' fill='none' stroke='"+color+"' stroke-width='3' stroke-linejoin='round'/>"+dots;
+  }
+  var grid="",labels="";
+  [0,0.5,1].forEach(function(f){
+    var v=min+(max-min)*f,y=Y(v);
+    grid+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+y+"' y2='"+y+"' stroke='#c9bb96' stroke-dasharray='3 4'/>"
+      +"<text x='"+(padL-8)+"' y='"+(y+4)+"' text-anchor='end' font-size='12' fill='#5d6a5c' font-family='IBM Plex Mono'>$"+Math.round(v/1000)+"k</text>";
+  });
+  for(var i=0;i<=5;i++)labels+="<text x='"+X(i)+"' y='"+(H-10)+"' text-anchor='middle' font-size='12.5' fill='#5d6a5c' font-family='IBM Plex Mono'>"+(p.start+i)+"</text>";
+  $("chart").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Portfolio value chart'>"+grid+line(state.spxYearly,"#9b2c2c")+line(state.yearly,"#14532d")+labels+"</svg>";
+  var list=assets();
+  var rows=list.map(function(a,i){
+    var total=a.rets.reduce(function(f,r){return f*(1+r/100);},1);
+    return{a:a,i:i,total:(total-1)*100};
+  }).sort(function(x,y){return y.total-x.total;});
+  $("breakTable").innerHTML="<table><thead><tr><th>Asset</th><th>5-yr return</th><th>Your profit / loss</th></tr></thead><tbody>"
+    +rows.map(function(r){
+      var c=state.contrib[r.i];
+      var cTxt=state.allocated[r.i]===0?"<span style='color:var(--muted)'>never held</span>"
+        :"<span class='"+(c>=0?"pos":"neg")+"'>"+(c>=0?"+":"−")+"$"+Math.abs(Math.round(c)).toLocaleString("en-US")+"</span>";
+      return "<tr><td>"+esc(r.a.name)+"</td><td class='"+(r.total>=0?"pos":"neg")+"'>"+pct(r.total,r.total>500?0:1)+"</td><td>"+cTxt+"</td></tr>";
+    }).join("")+"</tbody></table>";
+  $("backstory").textContent=p.story;
+  $("copiedMsg").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shareText(){
+  var p=state.puzzle;
+  var finalRet=(state.capital/10000-1)*100;
+  var spxRet=(state.spxCapital/10000-1)*100;
+  var diff=finalRet-spxRet;
+  var guessLine=(state.guess!==null&&state.guess===p.start)?"\n🎯 Guessed the sealed year exactly.":"";
+  return "🗞️ Hindsight — Daily Investing Game "+(state.kind==="daily"?"#"+Math.max(1,state.num):"(practice)")+"\n"
+    +"Sealed year: "+p.start+" → "+(p.start+5)+"\n"
+    +"$10,000 → "+fmt(state.capital)+" ("+pct(finalRet)+")\n"
+    +"S&P 500: "+pct(spxRet)+" · "+(diff>=0?"beat it by ":"lost to it by ")+Math.abs(diff).toFixed(1)+" pts · Grade "+$("grade").textContent
+    +guessLine+"\nCan you beat the market blind?";
+}
+$("btnLock").addEventListener("click",lockIn);
+$("btnClear").addEventListener("click",function(){state.alloc=[0,0,0,0,0,0,0];render();});
+$("btnEven").addEventListener("click",function(){state.alloc=[2,2,2,1,1,1,1];render();});
+$("btnHow").addEventListener("click",function(){$("overlay").className="overlay show";});
+$("btnCloseHow").addEventListener("click",function(){$("overlay").className="overlay";});
+$("btnPlay").addEventListener("click",function(){$("overlay").className="overlay";});
+$("overlay").addEventListener("click",function(e){if(e.target===this)this.className="overlay";});
+function practice(){
+  var cur=state?state.idx:-1,next;
+  do{next=Math.floor(Math.random()*PUZZLES.length);}while(next===cur);
+  newGame(next,"practice",next+1);
+}
+$("btnPractice").addEventListener("click",practice);
+$("btnAgain").addEventListener("click",practice);
+$("btnDaily").addEventListener("click",function(){var d=dailyIndex();newGame(d.idx,"daily",d.num);});
+$("btnShareX").addEventListener("click",function(){
+  window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(shareText()),"_blank","noopener");
+});
+$("btnCopy").addEventListener("click",function(){
+  var txt=shareText();
+  function done(){$("copiedMsg").textContent="Copied ✓";}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){$("copiedMsg").textContent="Copy failed — screenshot it!";}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback);}
+  else fallback();
+});
+var d0=dailyIndex();
+newGame(d0.idx,"daily",d0.num);
+$("overlay").className="overlay show";
+</script>
+</body>
+</html>
