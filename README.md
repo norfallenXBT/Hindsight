@@ -12,6 +12,6 @@ A daily investing puzzle. You're handed $10,000 in a hidden year from market his
 
 ## Background
 
-Built in public by [@norfallenxbt](https://x.com/norfallenxbt) as part of a daily project-shipping streak: scan what's trending, build a small playable thing, ship it the same day.
+Built in public by [@norfallenxbt1](https://x.com/norfallenxbt1) as part of a daily project-shipping streak: scan what's trending, build a small playable thing, ship it the same day.
 
-Creator fees welcome → GitHub [@norfallenXBT](https://github.com/norfallenXBT) / X [@norfallenxbt](https://x.com/norfallenxbt)
+Creator fees welcome → GitHub [@norfallenXBT](https://github.com/norfallenXBT) / X [@norfallenxbt1](https://x.com/norfallenxbt1)
